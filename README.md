@@ -56,7 +56,7 @@ The work is in `work/<key>`, a git worktree of your app on branch `feature/<key>
 
 ## What each worker carries
 
-Each agent's tooling is a folder under `tooling/`, built with the [tooling-builder skill](https://github.com/Code-My-Spec/factory/tree/main/skills/tooling-builder). `guard.json` sets its model, its budget per try, its tools and the files it is kept out of. `equip.py` hands the folder to the agent and checks afterwards.
+Each agent's tooling is a folder under `tooling/`, built with the [tooling-builder skill](https://github.com/Code-My-Spec/plugins/tree/main/plugins/foreman/skills/tooling-builder). `guard.json` sets its model, its budget per try, its tools and the files it is kept out of. `equip.py` hands the folder to the agent and checks afterwards.
 
 | Worker | Does | Kept out of |
 | --- | --- | --- |
