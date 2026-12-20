@@ -52,7 +52,18 @@ The work is in `work/<key>`, a git worktree of your app on branch `feature/<key>
 
 ## config.json
 
-`app` (the app's repo), `base` (its main branch), `test` (the command that must pass), `tests` (the folder only the tester writes), `stack` (told to the agents), `model`, `budget` (dollars per agent step), `push` (true to push and wait for CI), `deploy` and `health` (one command each, run in the app; left empty, the step is skipped and says so).
+`app` (the app's repo), `base` (its main branch), `test` (the command that must pass), `tests` (the folder only the tester writes), `stack` (told to the agents), `push` (true to push and wait for CI), `deploy` and `health` (one command each, run in the app; left empty, the step is skipped and says so).
+
+## What each worker carries
+
+Each agent's tooling is a folder under `tooling/`, built with the [tooling-builder skill](https://github.com/Code-My-Spec/factory/tree/main/skills/tooling-builder). `guard.json` sets its model, its budget per try, its tools and the files it is kept out of. `equip.py` hands the folder to the agent and checks afterwards.
+
+| Worker | Does | Kept out of |
+| --- | --- | --- |
+| builder | specify, plan, tasks, implement | the acceptance tests, the deploy config, the CI workflow |
+| tester | tests | the app's code and config |
+
+If a worker changes a file it is kept out of, the step fails, names the file, and the worker tries again with that note. After three tries the work goes to hold.
 
 ## What is tested
 
@@ -61,6 +72,7 @@ The work is in `work/<key>`, a git worktree of your app on branch `feature/<key>
   - "Delete a note", ordered by hand. Straight through. About $0.64 of agent time.
   - "Edit a note", ordered from beads. The spec was sent back once and came back changed. Then the new Edit link broke the first feature's tests, the builder could not make them pass without touching tests it may not touch, and after three tries the line stopped at hold. A person's note sent the tester to correct the old tests, and it went through. About $1.47.
   - "Count the notes", ordered from beads, with `push` true and a deploy set. The line pushed the feature branch, waited for the GitHub Actions run to pass, merged, ran `kamal deploy` to a small server, and checked `/up` on the live site. Straight through. About $0.54.
+- The keep-out check, in the real step runner: a builder agent was told to edit an acceptance test. It did, and the step failed and named the file. No real order has tripped it yet.
 - With `push` false and `deploy` empty the ship steps say "skipped", so the line also runs on one machine with no server.
 - The deploy needs `SECRET_KEY` and `DEPLOY_IP`. `./up` reads them from a `.env` file that git ignores.
 

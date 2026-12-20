@@ -1,0 +1,7 @@
+{
+  "model": "sonnet",
+  "budget": 5,
+  "settings": "project",
+  "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"],
+  "keep_out": ["notes/*", "config/*", ".github/*", ".kamal/*"]
+}

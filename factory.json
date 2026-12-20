@@ -1,47 +1,197 @@
 {
   "lines": [
-    {"name": "features", "stations": [
-      {"name": "orders"},
-      {"name": "spec", "worker": "line"},
-      {"name": "build", "worker": "line"},
-      {"name": "review", "worker": "person"},
-      {"name": "ship", "worker": "line"},
-      {"name": "live"}
-    ]}
+    {
+      "name": "features",
+      "stations": [
+        {
+          "name": "orders"
+        },
+        {
+          "name": "spec",
+          "worker": "line"
+        },
+        {
+          "name": "build",
+          "worker": "line"
+        },
+        {
+          "name": "review",
+          "worker": "person"
+        },
+        {
+          "name": "ship",
+          "worker": "line"
+        },
+        {
+          "name": "live"
+        }
+      ]
+    }
   ],
-  "workers": [{"name": "line"}, {"name": "person", "person": true}],
+  "workers": [
+    {
+      "name": "line"
+    },
+    {
+      "name": "person",
+      "person": true
+    }
+  ],
   "workflows": [
-    {"name": "spec", "steps": [
-      {"name": "kit", "actor": "script"},
-      {"name": "specify", "actor": "agent", "timeout": 1200, "retries": 1},
-      {"name": "approve-spec", "actor": "person", "on": {"rejected": "specify"}}
-    ]},
-    {"name": "build", "steps": [
-      {"name": "plan", "actor": "agent", "timeout": 1200, "retries": 1},
-      {"name": "tasks", "actor": "agent", "timeout": 1200, "retries": 1},
-      {"name": "tests", "actor": "tester", "timeout": 1200, "retries": 1},
-      {"name": "implement", "actor": "agent", "timeout": 2400, "retries": 1, "limit": 3},
-      {"name": "test", "actor": "script", "on": {"failed": "implement"}}
-    ]},
-    {"name": "review", "steps": [{"name": "approve", "actor": "person"}]},
-    {"name": "ship", "steps": [
-      {"name": "ci", "actor": "script", "timeout": 1200},
-      {"name": "merge", "actor": "script"},
-      {"name": "deploy", "actor": "script", "timeout": 1200},
-      {"name": "health", "actor": "script"}
-    ]},
-    {"name": "fix", "steps": [{"name": "fix", "actor": "person"}]}
+    {
+      "name": "spec",
+      "steps": [
+        {
+          "name": "kit",
+          "actor": "script"
+        },
+        {
+          "name": "specify",
+          "actor": "agent",
+          "timeout": 1200,
+          "retries": 1
+        },
+        {
+          "name": "approve-spec",
+          "actor": "person",
+          "on": {
+            "rejected": "specify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "steps": [
+        {
+          "name": "plan",
+          "actor": "agent",
+          "timeout": 1200,
+          "retries": 1
+        },
+        {
+          "name": "tasks",
+          "actor": "agent",
+          "timeout": 1200,
+          "retries": 1
+        },
+        {
+          "name": "tests",
+          "actor": "tester",
+          "timeout": 1200,
+          "retries": 1,
+          "on": {
+            "failed": "tests"
+          },
+          "limit": 3
+        },
+        {
+          "name": "implement",
+          "actor": "agent",
+          "timeout": 2400,
+          "retries": 1,
+          "limit": 3,
+          "on": {
+            "failed": "implement"
+          }
+        },
+        {
+          "name": "test",
+          "actor": "script",
+          "on": {
+            "failed": "implement"
+          }
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "steps": [
+        {
+          "name": "approve",
+          "actor": "person"
+        }
+      ]
+    },
+    {
+      "name": "ship",
+      "steps": [
+        {
+          "name": "ci",
+          "actor": "script",
+          "timeout": 1200
+        },
+        {
+          "name": "merge",
+          "actor": "script"
+        },
+        {
+          "name": "deploy",
+          "actor": "script",
+          "timeout": 1200
+        },
+        {
+          "name": "health",
+          "actor": "script"
+        }
+      ]
+    },
+    {
+      "name": "fix",
+      "steps": [
+        {
+          "name": "fix",
+          "actor": "person"
+        }
+      ]
+    }
   ],
   "routings": [
-    {"kind": "feature", "version": 1, "operations": [
-      {"at": "orders"},
-      {"at": "spec", "run": "spec"},
-      {"at": "build", "run": "build"},
-      {"at": "review", "run": "review", "on": {"rejected": "build"}},
-      {"at": "ship", "run": "ship", "on": {"failed": "build"}},
-      {"at": "live"}
-    ]}
+    {
+      "kind": "feature",
+      "version": 1,
+      "operations": [
+        {
+          "at": "orders"
+        },
+        {
+          "at": "spec",
+          "run": "spec"
+        },
+        {
+          "at": "build",
+          "run": "build"
+        },
+        {
+          "at": "review",
+          "run": "review",
+          "on": {
+            "rejected": "build"
+          }
+        },
+        {
+          "at": "ship",
+          "run": "ship",
+          "on": {
+            "failed": "build"
+          }
+        },
+        {
+          "at": "live"
+        }
+      ]
+    }
   ],
-  "hold": {"worker": "person", "run": "fix"},
-  "hooks": {"perform": ["python3", "step.py"], "check": [], "parts": []}
+  "hold": {
+    "worker": "person",
+    "run": "fix"
+  },
+  "hooks": {
+    "perform": [
+      "python3",
+      "step.py"
+    ],
+    "check": [],
+    "parts": []
+  }
 }

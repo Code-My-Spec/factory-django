@@ -6,6 +6,7 @@ Out, on stdout: {"verdict": "done"}, another verdict, or {} to wait on a person.
 FACTORY_DRY=1: agents write a placeholder and outside commands are skipped, so every route can be
 walked for nothing. Put a step's name in work/<key>.fail and that step fails once.
 """
+import equip
 import json, os, pathlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -44,12 +45,15 @@ def agent(step, traveler, tree):
     if DRY:
         (tree / f"dry-{step}.txt").write_text(prompt)
         return {"verdict": "done", "note": "dry run"}
-    command = ["claude", "-p", "--model", CONFIG["model"], "--output-format", "json", "--setting-sources", "project",
-               "--strict-mcp-config", "--max-budget-usd", str(CONFIG["budget"]), "--permission-mode", "acceptEdits",
-               "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,Skill"]
-    out = subprocess.run(command, input=prompt, text=True, cwd=tree, capture_output=True)
+    tooling = ROOT / "tooling" / ("tester" if step == "tests" else "builder")
+    before = equip.snapshot(tooling, tree)
+    out = subprocess.run(equip.command(tooling), input=prompt, text=True, cwd=tree, capture_output=True)
     if out.returncode != 0:
         raise SystemExit(f"{step}: the agent stopped: {(out.stdout + out.stderr)[-800:]}")
+    kept_out = equip.broke(tooling, tree, before)
+    if kept_out:
+        return {"verdict": "failed", "note": "Changed files this worker may not change: " + ", ".join(kept_out)
+                + ". Put them back as they were and solve it another way."}
     return {"verdict": "done", "note": f"${json.loads(out.stdout).get('total_cost_usd', 0):.2f}"}
 
 
