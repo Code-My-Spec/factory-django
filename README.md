@@ -81,3 +81,7 @@ If a worker changes a file it is kept out of, the step fails, names the file, an
 - Coming back from review, CI or hold, the build station runs plan, tasks and tests again, not only implement.
 - Nothing starts the app for you at the demo. You look at `work/<key>` yourself.
 - Spec Kit's files (`.specify/`, `.claude/`, `specs/`) are merged into the app with the feature.
+
+## License
+
+This is a sample. Copy it and do what you like with it: [0BSD](LICENSE), no conditions, no credit needed.
