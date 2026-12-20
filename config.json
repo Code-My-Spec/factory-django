@@ -6,7 +6,7 @@
   "stack": "Django 6.1 on Python 3.14, SQLite, server-rendered templates, pytest-django and pytest-bdd. Run everything through uv.",
   "model": "sonnet",
   "budget": 5,
-  "push": false,
-  "deploy": "",
-  "health": ""
+  "push": true,
+  "deploy": "kamal deploy",
+  "health": "curl -fsS --retry 5 --retry-delay 3 https://notes.uat.codemyspec.com/up"
 }

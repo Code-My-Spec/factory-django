@@ -1,3 +1,4 @@
 work/
 *.db
 __pycache__/
+.env

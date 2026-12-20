@@ -2,6 +2,8 @@
 # Starts the line: the server, then its workers. Ctrl-C stops both.
 harness="${HARNESS:-../factory/target/release/harness}"
 cd "$(dirname "$0")" || exit 1
+# Secrets the deploy needs (SECRET_KEY, DEPLOY_IP) live in .env, which git ignores.
+if [ -f .env ]; then set -a; . ./.env; set +a; fi
 "$harness" serve factory.json --db features.db --port 7885 &
 trap 'kill $!' EXIT
 sleep 1

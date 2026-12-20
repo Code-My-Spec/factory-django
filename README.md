@@ -2,7 +2,7 @@
 
 A software factory for one Django app, built on the open-source [Factory](https://github.com/Code-My-Spec/factory) engine with GitHub's [Spec Kit](https://github.com/github/spec-kit) for the spec steps. You order a feature in a sentence. The line writes a spec, waits for your yes, builds it against tests it did not write, shows it to you, and ships what passed.
 
-**Status: two features have been built on it for real, on one machine.** Nothing has been pushed, run in CI or deployed yet. See "What is tested".
+**Status: three features have been built on it for real. The third went the whole way: pushed, checked by GitHub Actions, merged, deployed with Kamal and health checked.** See "What is tested".
 
 ## The line
 
@@ -60,7 +60,9 @@ The work is in `work/<key>`, a git worktree of your app on branch `feature/<key>
 - Two real features on a small notes app, with Spec Kit 1.5.1 and Claude Sonnet:
   - "Delete a note", ordered by hand. Straight through. About $0.64 of agent time.
   - "Edit a note", ordered from beads. The spec was sent back once and came back changed. Then the new Edit link broke the first feature's tests, the builder could not make them pass without touching tests it may not touch, and after three tries the line stopped at hold. A person's note sent the tester to correct the old tests, and it went through. About $1.47.
-- Not yet run: a push, CI, a deploy. With `push` false and `deploy` empty those steps say "skipped".
+  - "Count the notes", ordered from beads, with `push` true and a deploy set. The line pushed the feature branch, waited for the GitHub Actions run to pass, merged, ran `kamal deploy` to a small server, and checked `/up` on the live site. Straight through. About $.54.
+- With `push` false and `deploy` empty the ship steps say "skipped", so the line also runs on one machine with no server.
+- The deploy needs `SECRET_KEY` and `DEPLOY_IP`. `./up` reads them from a `.env` file that git ignores.
 
 ## What it does not do yet
 
