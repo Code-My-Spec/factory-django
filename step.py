@@ -29,9 +29,10 @@ def checked(command, cwd):
     return {"verdict": "failed", "note": (out.stdout + out.stderr)[-1500:]}
 
 
-def last(traveler, verdicts):
-    """The note on the latest evidence with one of these verdicts, or ''."""
-    notes = [e.get("note") or "" for e in traveler.get("evidence", []) if e.get("verdict") in verdicts]
+def sent_back(traveler):
+    """The latest thing said about this work: a rejection, a failed check, or a person's note clearing a hold."""
+    notes = [e.get("note") or "" for e in traveler.get("evidence", [])
+             if e.get("verdict") in ("rejected", "failed") or e.get("name") == "fix"]
     return notes[-1] if notes else ""
 
 
@@ -39,7 +40,7 @@ def agent(step, traveler, tree):
     prompt = (ROOT / "prompts" / f"{step}.md").read_text().format(
         request=traveler.get("note") or traveler["key"], key=traveler["key"], stack=CONFIG["stack"],
         tests=CONFIG["tests"], test=CONFIG["test"],
-        sent_back=last(traveler, ["rejected", "failed"]) or "Nothing was sent back.")
+        sent_back=sent_back(traveler) or "Nothing was sent back.")
     if DRY:
         (tree / f"dry-{step}.txt").write_text(prompt)
         return {"verdict": "done", "note": "dry run"}

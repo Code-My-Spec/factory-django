@@ -2,7 +2,7 @@
 
 A software factory for one Django app, built on the open-source [Factory](https://github.com/Code-My-Spec/factory) engine with GitHub's [Spec Kit](https://github.com/github/spec-kit) for the spec steps. You order a feature in a sentence. The line writes a spec, waits for your yes, builds it against tests it did not write, shows it to you, and ships what passed.
 
-**Status: the line has been walked end to end in a dry run only.** No agent has built a feature on it yet, and nothing has been deployed. See "What is tested".
+**Status: two features have been built on it for real, on one machine.** Nothing has been pushed, run in CI or deployed yet. See "What is tested".
 
 ## The line
 
@@ -40,6 +40,12 @@ curl -X POST localhost:7885/travelers/delete-note/evidence -d '{"evidence": [{"n
 curl -X POST localhost:7885/travelers/delete-note/evidence -d '{"evidence": [{"name": "approve-spec", "verdict": "rejected", "note": "why"}]}'
 ```
 
+Or order from [beads](https://github.com/gastownhall/beads), the issue tracker, in the app's repo. Run `python3 orders.py` beside `./up`: every ready issue becomes an order, and it is closed when its feature is live.
+
+```sh
+cd ../my-app && bd init --skip-agents && bd create "Edit a note" -t feature -d "Let me change the text of a note."
+```
+
 The demo is the same with `approve`. Clear a hold with `{"name": "fix", "verdict": "done", "note": "what to do differently"}`.
 
 The work is in `work/<key>`, a git worktree of your app on branch `feature/<key>`.
@@ -51,4 +57,13 @@ The work is in `work/<key>`, a git worktree of your app on branch `feature/<key>
 ## What is tested
 
 - `FACTORY_DRY=1 ./up` makes agents write a placeholder and skips outside commands. Every route in the table was walked this way: the straight path, a rejected spec, a failed test, a rejected demo, a failed CI, and a trip to hold and back.
-- Not yet run: a real agent build, Spec Kit's init, a push with CI, a deploy.
+- Two real features on a small notes app, with Spec Kit 1.5.1 and Claude Sonnet:
+  - "Delete a note", ordered by hand. Straight through. About $0.64 of agent time.
+  - "Edit a note", ordered from beads. The spec was sent back once and came back changed. Then the new Edit link broke the first feature's tests, the builder could not make them pass without touching tests it may not touch, and after three tries the line stopped at hold. A person's note sent the tester to correct the old tests, and it went through. About $1.47.
+- Not yet run: a push, CI, a deploy. With `push` false and `deploy` empty those steps say "skipped".
+
+## What it does not do yet
+
+- Coming back from review, CI or hold, the build station runs plan, tasks and tests again, not only implement.
+- Nothing starts the app for you at the demo. You look at `work/<key>` yourself.
+- Spec Kit's files (`.specify/`, `.claude/`, `specs/`) are merged into the app with the feature.
