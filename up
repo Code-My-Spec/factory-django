@@ -1,0 +1,8 @@
+#!/bin/sh
+# Starts the line: the server, then its workers. Ctrl-C stops both.
+harness="${HARNESS:-../factory/target/release/harness}"
+cd "$(dirname "$0")" || exit 1
+"$harness" serve factory.json --db features.db --port 7885 &
+trap 'kill $!' EXIT
+sleep 1
+"$harness" work --url http://127.0.0.1:7885 --name django --free line=1 --free person=1

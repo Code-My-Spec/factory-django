@@ -1,0 +1,12 @@
+{
+  "app": "../factory-django-app",
+  "base": "main",
+  "test": "uv run pytest -q",
+  "tests": "tests/acceptance",
+  "stack": "Django 6.1 on Python 3.14, SQLite, server-rendered templates, pytest-django and pytest-bdd. Run everything through uv.",
+  "model": "sonnet",
+  "budget": 5,
+  "push": false,
+  "deploy": "",
+  "health": ""
+}
