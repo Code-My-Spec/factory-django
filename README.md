@@ -13,7 +13,7 @@ flowchart LR
   ship -- failed --> build
 ```
 
-The cylinders are stocks, where work waits. The spec line writes specs and gets your yes. An approved spec rests in `specs` until the build line is free, so the next spec can be written and read while a feature is being built. There is one of each line. To work on more features at once, raise `count` in `factory.json`.
+The cylinders are stocks, where work waits. The spec line writes specs and gets your yes. An approved spec rests in `specs` until the build line is free, so the next spec can be written and read while a feature is being built. The config runs one of each line. To work on more features at once, raise `count` in `factory.json`.
 
 | Station | Step | Who | How it is checked | A failure goes to |
 |---|---|---|---|---|
