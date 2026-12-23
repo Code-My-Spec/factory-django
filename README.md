@@ -93,7 +93,7 @@ If a worker changes a file it is kept out of, the step fails, names the file, an
 ## What it does not do yet
 
 - Coming back from review, CI or hold, the build station runs plan, tasks and tests again, not only implement.
-- [Foreman](https://github.com/Code-My-Spec/foreman) 0.1.0 can't open this line: it reads the engine's older config, without stocks.
+- [Foreman](https://github.com/Code-My-Spec/foreman) opens this line from version 0.2.0. No feature has been run through it there yet.
 - Nothing starts the app for you at the demo. You look at `work/<key>` yourself.
 - Spec Kit's files (`.specify/`, `.claude/`, `specs/`) are merged into the app with the feature.
 
