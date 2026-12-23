@@ -66,6 +66,15 @@ def kit(traveler, tree):
     return {"verdict": "done"}
 
 
+def catch_up(traveler, tree):
+    """Commits what is there, then brings in what landed on the base branch while the spec sat in stock."""
+    sh(f"git add -A && git commit -q -m 'Spec {traveler['key']}'", tree)  # nothing to commit is fine
+    out = checked(f"git merge -q --no-edit {CONFIG['base']}", tree)
+    if out["verdict"] == "failed":
+        sh("git merge --abort", tree)
+    return out
+
+
 def ci(traveler, tree):
     """Commits the feature, pushes its branch, waits for the run GitHub starts for it, and says whether it passed."""
     key = traveler["key"]
@@ -101,7 +110,7 @@ def outside(name):
     return run
 
 
-SCRIPTS = {"kit": kit, "test": lambda t, tree: checked(CONFIG["test"], tree), "merge": merge, "ci": ci,
+SCRIPTS = {"kit": kit, "catch-up": catch_up, "test": lambda t, tree: checked(CONFIG["test"], tree), "merge": merge, "ci": ci,
            "deploy": outside("deploy"), "health": outside("health")}
 
 

@@ -1,4 +1,5 @@
 work/
 *.db
+*.db.port
 __pycache__/
 .env

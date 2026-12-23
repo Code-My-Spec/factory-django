@@ -1,10 +1,15 @@
 #!/bin/sh
-# Starts the line: the server, then its workers. Ctrl-C stops both.
+# Starts the line: the server, then its workers. Stopping this stops both.
 harness="${HARNESS:-../factory/target/release/harness}"
 cd "$(dirname "$0")" || exit 1
 # Secrets the deploy needs (SECRET_KEY, DEPLOY_IP) live in .env, which git ignores.
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
 "$harness" serve factory.json --db features.db --port 7885 &
-trap 'kill $!' EXIT
+server=$!
 sleep 1
-"$harness" work --url http://127.0.0.1:7885 --name django --free line=1 --free person=1
+"$harness" work --url http://127.0.0.1:7885 --name django &
+workers=$!
+# A worker left running would take work from the next start, so neither outlives this script.
+trap 'kill $server $workers 2>/dev/null' EXIT
+trap 'exit 130' INT TERM HUP
+wait $workers
